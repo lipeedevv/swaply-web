@@ -12,7 +12,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
 
-  function entrar(evento: React.FormEvent<HTMLFormElement>) {
+  async function entrar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
 
     if (!email.trim() || !senha) {
@@ -20,7 +20,30 @@ export default function Login() {
       return;
     }
 
-    router.push("/");
+    try {
+      const resposta = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          senha,
+        }),
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert(dados.erro || "Erro ao realizar login.");
+        return;
+      }
+
+      alert("Login realizado com sucesso!");
+      router.push("/");
+    } catch {
+      alert("Não foi possível realizar o login.");
+    }
   }
 
   return (

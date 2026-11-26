@@ -1,39 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Pagina from "./components/shared/pagina.component";
 import ModalDetalhes from "./components/shared/modal-detalhes.component";
 
-const itens = [
-  {
-    id: "1",
-    nome: "Livro de Programação",
-    categoria: "Livros",
-    estado: "Bom",
-    descricao: "Livro em bom estado de conservação.",
-    contato: "joao@email.com",
-  },
-  {
-    id: "2",
-    nome: "Fone de Ouvido",
-    categoria: "Eletrônicos",
-    estado: "Seminovo",
-    descricao: "Fone funcionando normalmente.",
-    contato: "maria@email.com",
-  },
-  {
-    id: "3",
-    nome: "Mochila",
-    categoria: "Acessórios",
-    estado: "Usado",
-    descricao: "Mochila usada, em ótimo estado.",
-    contato: "carlos@email.com",
-  },
-];
+interface Item {
+  id: number;
+  nome: string;
+  categoria: string;
+  estado: string;
+  descricao: string;
+  contato: string;
+}
+
+interface ItemDetalhes {
+  id: string;
+  titulo: string;
+  categoria: string;
+  estado: string;
+  descricao: string;
+  contato: string;
+}
 
 export default function Home() {
+  const [itens, setItens] = useState<Item[]>([]);
   const [pesquisa, setPesquisa] = useState("");
-  const [itemSelecionado, setItemSelecionado] = useState<any>(null);
+  const [itemSelecionado, setItemSelecionado] =
+    useState<ItemDetalhes | null>(null);
+
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
+
+  useEffect(() => {
+    async function buscarItens() {
+      try {
+        const resposta = await fetch("/api/itens");
+
+        if (!resposta.ok) {
+          throw new Error("Erro ao buscar itens.");
+        }
+
+        const dados = await resposta.json();
+        setItens(dados);
+      } catch {
+        setErro("Não foi possível carregar os itens.");
+      } finally {
+        setCarregando(false);
+      }
+    }
+
+    buscarItens();
+  }, []);
 
   const itensFiltrados = itens.filter((item) =>
     item.nome.toLowerCase().includes(pesquisa.toLowerCase())
@@ -83,7 +100,15 @@ export default function Home() {
           ))}
         </div>
 
-        {itensFiltrados.length === 0 && (
+        {carregando && (
+          <p className="mural-vazio">Carregando itens...</p>
+        )}
+
+        {erro && (
+          <p className="mural-vazio">{erro}</p>
+        )}
+
+        {!carregando && !erro && itensFiltrados.length === 0 && (
           <p className="mural-vazio">Nenhum item encontrado.</p>
         )}
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -14,23 +13,46 @@ export default function Cadastro() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [confirmarSenha, setConfirmarSenha] = useState("");
-  
 
-  function cadastrar(evento: React.FormEvent<HTMLFormElement>) {
-  evento.preventDefault();
+  async function cadastrar(evento: React.FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
 
-  if (!nome.trim() || !email.trim() || !senha || !confirmarSenha) {
-    alert("Preencha todos os campos.");
-    return;
+    if (!nome.trim() || !email.trim() || !senha || !confirmarSenha) {
+      alert("Preencha todos os campos.");
+      return;
+    }
+
+    if (senha !== confirmarSenha) {
+      alert("As senhas não coincidem.");
+      return;
+    }
+
+    try {
+      const resposta = await fetch("/api/usuarios", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nome: nome.trim(),
+          email: email.trim(),
+          senha,
+        }),
+      });
+
+      const dados = await resposta.json();
+
+      if (!resposta.ok) {
+        alert(dados.erro || "Erro ao cadastrar usuário.");
+        return;
+      }
+
+      alert("Usuário cadastrado com sucesso!");
+      router.push("/login");
+    } catch {
+      alert("Não foi possível realizar o cadastro.");
+    }
   }
-
-  if (senha !== confirmarSenha) {
-    alert("As senhas não coincidem.");
-    return;
-  }
-
-  router.push("/");
-}
 
   return (
     <main className="pagina-cadastro">
