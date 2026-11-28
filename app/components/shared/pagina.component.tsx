@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { House, UserPlus, LogOut } from "lucide-react";
 
 type PaginaProps = {
-  children?: React.ReactNode;
+  children: React.ReactNode;
   titulo?: string;
   subtitulo?: string;
 };

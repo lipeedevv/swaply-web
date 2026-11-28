@@ -39,6 +39,8 @@ export default function Login() {
         return;
       }
 
+      localStorage.setItem("usuario", JSON.stringify(dados.usuario));
+
       alert("Login realizado com sucesso!");
       router.push("/");
     } catch {
